@@ -1,0 +1,77 @@
+[tool.poetry]
+name = "kobo-library-checker"
+version = "0.1.0"
+description = "Check Kobo wishlist availability in UK library OverDrive catalogs"
+readme = "README.md"
+authors = ["Your Name <you@example.com>"]
+license = "MIT"
+keywords = ["kobo", "ebook", "library", "overdrive", "libby"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Utilities",
+]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+kobodl = { git = "https://github.com/subdavis/kobo-book-downloader.git" }
+requests = "^2.31.0"
+click = "^8.1.0"
+rich = "^13.0.0"
+python-dotenv = "^1.0.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^7.4.0"
+pytest-cov = "^4.1.0"
+responses = "^0.23.0"
+mypy = "^1.5.0"
+ruff = "^0.1.0"
+pre-commit = "^3.4.0"
+types-requests = "^2.31.0"
+
+[tool.poetry.scripts]
+kobo-library-checker = "kobo_library_checker.cli:main"
+
+[tool.poetry.urls]
+Homepage = "https://github.com/yourusername/kobo-library-checker"
+Repository = "https://github.com/yourusername/kobo-library-checker"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "kobo_library_checker.cli"
+disable_error_code = ["misc"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=kobo_library_checker --cov-report=term-missing"
+
+[tool.coverage.run]
+source = ["kobo_library_checker"]
+branch = true
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.:",
+]
