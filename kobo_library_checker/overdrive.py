@@ -162,24 +162,48 @@ class OverDriveClient:
         """Find the best matching item from search results."""
         book_title_lower = book.title.lower()
         book_author_lower = book.author.lower()
+        book_title_words = set(self._get_significant_words(book_title_lower))
 
         for item in items:
             title = (item.get("title") or item.get("Title") or "").lower()
             author = self._get_item_author(item).lower()
 
+            # Exact ISBN match is most reliable
             if book.isbn:
                 item_isbn = item.get("isbn") or item.get("ISBN") or ""
                 if item_isbn and book.isbn in str(item_isbn):
                     return item
 
-            title_match = book_title_lower in title or title in book_title_lower
-            author_words = book_author_lower.split()
-            author_match = any(word in author for word in author_words if len(word) > 2)
+            # Check title similarity using word overlap
+            item_title_words = set(self._get_significant_words(title))
+            if not book_title_words or not item_title_words:
+                continue
+
+            # Require most title words to match
+            common_words = book_title_words & item_title_words
+            title_match_ratio = len(common_words) / len(book_title_words)
+
+            # Also check if one title contains the other (for subtitles)
+            title_contains = book_title_lower in title or title in book_title_lower
+
+            # Require strong title match (>= 70% word overlap or containment)
+            title_match = title_match_ratio >= 0.7 or title_contains
+
+            # Check author - at least one significant word must match
+            author_words = self._get_significant_words(book_author_lower)
+            author_match = any(word in author for word in author_words)
 
             if title_match and author_match:
                 return item
 
-        return items[0] if items else None
+        # Don't return a wrong book - better to show "not found"
+        return None
+
+    def _get_significant_words(self, text: str) -> list[str]:
+        """Extract significant words from text, filtering out common words."""
+        stop_words = {"the", "a", "an", "of", "and", "in", "on", "at", "to", "for", "is", "by"}
+        words = text.split()
+        return [w for w in words if len(w) > 2 and w not in stop_words]
 
     def _get_item_author(self, item: dict[str, Any]) -> str:
         """Extract author from search result item."""

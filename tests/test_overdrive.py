@@ -211,8 +211,8 @@ class TestFindBestMatch:
         assert match is not None
         assert match["title"] == "The Martian"
 
-    def test_fallback_to_first_result(self) -> None:
-        """Test fallback to first result when no good match."""
+    def test_no_match_returns_none(self) -> None:
+        """Test that no match returns None instead of wrong book."""
         book = WishlistBook(title="Completely Different", author="Unknown")
         items = [
             {"title": "First Book", "firstCreatorName": "First Author"},
@@ -222,5 +222,5 @@ class TestFindBestMatch:
         client = OverDriveClient()
         match = client._find_best_match(items, book)
 
-        assert match is not None
-        assert match["title"] == "First Book"
+        # Should return None rather than a wrong book
+        assert match is None
