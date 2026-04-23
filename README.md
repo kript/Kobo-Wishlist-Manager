@@ -7,8 +7,9 @@ Check your Kobo wishlist availability in UK library OverDrive/Libby catalogs.
 - Fetches your Kobo wishlist automatically via `kobodl`
 - Checks availability in Cambridgeshire and Suffolk library OverDrive catalogs
 - Shows real-time availability status with copy counts and wait times
+- Clickable links to borrow books directly from the library catalog
 - Multiple output formats: rich table, CSV, JSON
-- Filter to show only available books
+- Filter to show only available books or check a specific library
 
 ## Installation
 
@@ -80,6 +81,14 @@ poetry run kobo-library-checker check --library cambridgeshire
 poetry run kobo-library-checker check --library suffolk
 ```
 
+### Common Usage
+
+Show only available books from Suffolk library:
+
+```bash
+poetry run kobo-library-checker check --available-only --library suffolk
+```
+
 ### List Available Libraries
 
 ```bash
@@ -104,19 +113,21 @@ poetry run kobo-library-checker --debug check
 ## Output Example
 
 ```
-┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
-┃ Title                               ┃ Author                 ┃ Cambridgeshire ┃ Suffolk       ┃
-┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
-│ Project Hail Mary                   │ Andy Weir              │ ✅ 2 avail     │ ⏳ 14 days    │
-│ The Martian                         │ Andy Weir              │ ✅ Available   │ ✅ 1 avail    │
-│ Artemis                             │ Andy Weir              │ ❌             │ ⏳ Waitlist   │
-└─────────────────────────────────────┴────────────────────────┴────────────────┴───────────────┘
+┏━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━┓
+┃ Title               ┃ Author           ┃ Cambridgeshire ┃  Suffolk   ┃ Link ┃
+┡━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━┩
+│ Project Hail Mary   │ Andy Weir        │   ✅ 2 avail   │ ⏳ 14 days │ Camb │
+│ The Martian         │ Andy Weir        │   ✅ Available │ ✅ 1 avail │ Camb │
+│ Artemis             │ Andy Weir        │       ❌       │ ⏳ Waitlist│ Suff │
+└─────────────────────┴──────────────────┴────────────────┴────────────┴──────┘
 
 Summary: 3 books checked
   ✅ Available: 2
   ⏳ Waitlist only: 1
   ❌ Not found: 0
 ```
+
+The **Link** column contains clickable hyperlinks (in supported terminals) that open the book's page on OverDrive where you can borrow it.
 
 ## Status Icons
 
