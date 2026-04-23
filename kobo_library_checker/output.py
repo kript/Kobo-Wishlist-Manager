@@ -49,6 +49,8 @@ def render_table(results: list[BookResult], console: Console | None = None) -> N
     for lib_name in library_names:
         table.add_column(lib_name.title(), justify="center")
 
+    table.add_column("Link", justify="center")
+
     for result in results:
         row = [result.book.title, result.book.author]
 
@@ -57,6 +59,10 @@ def render_table(results: list[BookResult], console: Console | None = None) -> N
             lib_result = lib_results.get(lib_name)
             cell = _format_status_cell(lib_result) if lib_result else "-"
             row.append(cell)
+
+        # Add link to best available library
+        link_cell = _get_best_link(result)
+        row.append(link_cell)
 
         table.add_row(*row)
 
@@ -92,6 +98,29 @@ def _format_status_cell(lib_result: LibraryResult) -> str:
         return f"[{color}]{icon} Error[/{color}]"
 
     return f"[{color}]{icon}[/{color}]"
+
+
+def _get_best_link(result: BookResult) -> str:
+    """Get a clickable link to the best available library."""
+    # Prefer available, then waitlist
+    best_result: LibraryResult | None = None
+
+    for lib_result in result.library_results:
+        if lib_result.status == AvailabilityStatus.AVAILABLE and lib_result.url:
+            best_result = lib_result
+            break
+        if (
+            lib_result.status == AvailabilityStatus.WAITLIST
+            and lib_result.url
+            and best_result is None
+        ):
+            best_result = lib_result
+
+    if best_result and best_result.url:
+        lib_name = best_result.library_name[:4].title()
+        return f"[link={best_result.url}]{lib_name}[/link]"
+
+    return "-"
 
 
 def _print_summary(results: list[BookResult], console: Console) -> None:
