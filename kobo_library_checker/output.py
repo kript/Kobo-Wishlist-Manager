@@ -101,26 +101,17 @@ def _format_status_cell(lib_result: LibraryResult) -> str:
 
 
 def _get_best_link(result: BookResult) -> str:
-    """Get a clickable link to the best available library."""
-    # Prefer available, then waitlist
-    best_result: LibraryResult | None = None
-
+    """Get clickable links for every source that has the book."""
+    links: list[str] = []
     for lib_result in result.library_results:
-        if lib_result.status == AvailabilityStatus.AVAILABLE and lib_result.url:
-            best_result = lib_result
-            break
-        if (
-            lib_result.status == AvailabilityStatus.WAITLIST
-            and lib_result.url
-            and best_result is None
+        if lib_result.url and lib_result.status in (
+            AvailabilityStatus.AVAILABLE,
+            AvailabilityStatus.WAITLIST,
         ):
-            best_result = lib_result
+            label = lib_result.library_name[:4].title()
+            links.append(f"[link={lib_result.url}]{label}[/link]")
 
-    if best_result and best_result.url:
-        lib_name = best_result.library_name[:4].title()
-        return f"[link={best_result.url}]{lib_name}[/link]"
-
-    return "-"
+    return " ".join(links) if links else "-"
 
 
 def _print_summary(results: list[BookResult], console: Console) -> None:
