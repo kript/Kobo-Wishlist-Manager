@@ -10,6 +10,9 @@ from rich.console import Console
 from . import __version__
 from .annas_archive import search_annas_archive
 from .kobo import KoboAuthError, get_wishlist
+from .local_wishlist import add as local_add
+from .local_wishlist import load as local_load
+from .local_wishlist import remove as local_remove
 from .models import BookResult
 from .output import render_csv, render_json, render_table
 from .overdrive import LIBRARIES, search_book
@@ -87,6 +90,11 @@ def _run_check(output: str, available_only: bool, library: str | None, annas_arc
     console.print("[bold]Fetching Kobo wishlist...[/bold]")
     books = get_wishlist()
 
+    local_books = local_load()
+    if local_books:
+        console.print(f"Adding [bold]{len(local_books)}[/bold] book(s) from local wishlist.")
+        books = books + local_books
+
     if not books:
         console.print("[yellow]Your wishlist is empty.[/yellow]")
         return
@@ -160,6 +168,43 @@ def libraries() -> None:
         url = f"https://{subdomain}.overdrive.com"
         console.print(f"  [cyan]{key}[/cyan]: {url}")
     console.print()
+
+
+@main.group()
+def wishlist() -> None:
+    """Manage the local wishlist of books not yet on Kobo."""
+
+
+@wishlist.command("add")
+@click.argument("title")
+@click.argument("author")
+def wishlist_add(title: str, author: str) -> None:
+    """Add a book to the local wishlist."""
+    book = local_add(title, author)
+    console.print(f"Added [cyan]{book.title}[/cyan] by [magenta]{book.author}[/magenta].")
+
+
+@wishlist.command("list")
+def wishlist_list() -> None:
+    """List all books in the local wishlist."""
+    books = local_load()
+    if not books:
+        console.print("[yellow]Local wishlist is empty.[/yellow]")
+        return
+    console.print(f"[bold]Local wishlist[/bold] ({len(books)} books)\n")
+    for book in books:
+        console.print(f"  [cyan]{book.title}[/cyan] — [magenta]{book.author}[/magenta]")
+
+
+@wishlist.command("remove")
+@click.argument("title")
+def wishlist_remove(title: str) -> None:
+    """Remove a book from the local wishlist by title."""
+    book = local_remove(title)
+    if book:
+        console.print(f"Removed [cyan]{book.title}[/cyan] by [magenta]{book.author}[/magenta].")
+    else:
+        console.print(f"[yellow]No book found with title:[/yellow] {title}")
 
 
 if __name__ == "__main__":

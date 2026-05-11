@@ -137,6 +137,9 @@ celerybeat.pid
 # Environments
 .env
 .envrc
+
+# Local wishlist (personal, not tracked)
+local-wishlist.json
 .venv
 env/
 venv/

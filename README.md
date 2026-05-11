@@ -7,6 +7,7 @@ Check your Kobo wishlist against UK library OverDrive/Libby catalogs and Anna's 
 - Fetches your Kobo wishlist automatically via `kobodl`
 - Checks availability in Cambridgeshire and Suffolk library OverDrive catalogs
 - Searches [Anna's Archive](https://annas-archive.pk) for free downloads (epub preferred, torrents included)
+- Local wishlist file for books not yet on Kobo
 - Shows real-time availability status with copy counts and wait times
 - Clickable links to borrow or download books directly
 - Multiple output formats: rich table, CSV, JSON
@@ -119,6 +120,31 @@ poetry run kobo-library-checker --debug check
 | Cambridgeshire | [cambridgeshire.overdrive.com](https://cambridgeshire.overdrive.com)     |
 | Suffolk        | [suffolklibraries.overdrive.com](https://suffolklibraries.overdrive.com) |
 
+## Local Wishlist
+
+For books not yet available on Kobo, maintain a local `local-wishlist.json` file. These books are included automatically in every `check` run alongside your Kobo wishlist.
+
+Copy the example to get started:
+
+```bash
+cp local-wishlist.example.json local-wishlist.json
+```
+
+### Manage the local wishlist
+
+```bash
+# List current books
+poetry run kobo-library-checker wishlist list
+
+# Add a book
+poetry run kobo-library-checker wishlist add "Book Title" "Author Name"
+
+# Remove a book
+poetry run kobo-library-checker wishlist remove "Book Title"
+```
+
+The file is gitignored — it stays local to your machine. Set `LOCAL_WISHLIST_FILE` in `.env` to use a different path.
+
 ## Anna's Archive
 
 Anna's Archive is searched automatically on every `check` run. It tries multiple mirror domains in order and falls back if one is unreachable:
@@ -152,7 +178,7 @@ Summary: 3 books checked
   ❌ Not found: 0
 ```
 
-The **Link** column contains clickable hyperlinks (in supported terminals) to the best available source.
+The **Link** column contains a clickable hyperlink for every source where the book is available or on waitlist.
 
 ## Status Icons
 
