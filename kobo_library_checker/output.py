@@ -47,7 +47,7 @@ def render_table(results: list[BookResult], console: Console | None = None) -> N
     table.add_column("Author", style="magenta", no_wrap=False, max_width=25)
 
     for lib_name in library_names:
-        table.add_column(lib_name.title(), justify="center")
+        table.add_column(lib_name.replace("_", " ").title(), justify="center")
 
     table.add_column("Link", justify="center")
 

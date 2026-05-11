@@ -1,13 +1,14 @@
 # Kobo Library Checker
 
-Check your Kobo wishlist availability in UK library OverDrive/Libby catalogs.
+Check your Kobo wishlist against UK library OverDrive/Libby catalogs and Anna's Archive.
 
 ## Features
 
 - Fetches your Kobo wishlist automatically via `kobodl`
 - Checks availability in Cambridgeshire and Suffolk library OverDrive catalogs
+- Searches [Anna's Archive](https://annas-archive.pk) for free downloads (epub preferred, torrents included)
 - Shows real-time availability status with copy counts and wait times
-- Clickable links to borrow books directly from the library catalog
+- Clickable links to borrow or download books directly
 - Multiple output formats: rich table, CSV, JSON
 - Filter to show only available books or check a specific library
 
@@ -45,10 +46,18 @@ poetry run kobodl book wishlist
 
 ### Basic Check
 
-Check all wishlist books against all configured libraries:
+Check all wishlist books against all configured libraries and Anna's Archive:
 
 ```bash
 poetry run kobo-library-checker check
+```
+
+### Skip Anna's Archive
+
+Check OverDrive libraries only:
+
+```bash
+poetry run kobo-library-checker check --no-annas-archive
 ```
 
 ### Output Formats
@@ -105,21 +114,37 @@ poetry run kobo-library-checker --debug check
 
 ## Available Libraries
 
-| Library | OverDrive URL |
-|---------|---------------|
-| Cambridgeshire | https://cambridgeshire.overdrive.com |
-| Suffolk | https://suffolklibraries.overdrive.com |
+| Library        | OverDrive URL                                                            |
+| -------------- | ------------------------------------------------------------------------ |
+| Cambridgeshire | [cambridgeshire.overdrive.com](https://cambridgeshire.overdrive.com)     |
+| Suffolk        | [suffolklibraries.overdrive.com](https://suffolklibraries.overdrive.com) |
+
+## Anna's Archive
+
+Anna's Archive is searched automatically on every `check` run. It tries multiple mirror domains in order and falls back if one is unreachable:
+
+- `annas-archive.pk`
+- `annas-archive.gd`
+- `annas-archive.gl`
+
+To add your own mirrors (tried first), set `ANNAS_ARCHIVE_MIRRORS` in your `.env`:
+
+```bash
+ANNAS_ARCHIVE_MIRRORS=annas-archive.xyz,annas-archive.foo
+```
+
+The **Annas Archive** column in the results links to the book's detail page, which lists all download options including epub and torrent.
 
 ## Output Example
 
-```
-┏━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━┓
-┃ Title               ┃ Author           ┃ Cambridgeshire ┃  Suffolk   ┃ Link ┃
-┡━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━┩
-│ Project Hail Mary   │ Andy Weir        │   ✅ 2 avail   │ ⏳ 14 days │ Camb │
-│ The Martian         │ Andy Weir        │   ✅ Available │ ✅ 1 avail │ Camb │
-│ Artemis             │ Andy Weir        │       ❌       │ ⏳ Waitlist│ Suff │
-└─────────────────────┴──────────────────┴────────────────┴────────────┴──────┘
+```text
+┏━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━┓
+┃ Title               ┃ Author           ┃ Cambridgeshire ┃  Suffolk   ┃ Annas Archive┃ Link ┃
+┡━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━┩
+│ Project Hail Mary   │ Andy Weir        │   ✅ 2 avail   │ ⏳ 14 days │      ✅      │ Camb │
+│ The Martian         │ Andy Weir        │   ✅ Available │ ✅ 1 avail │      ✅      │ Camb │
+│ Artemis             │ Andy Weir        │       ❌       │ ⏳ Waitlist│      ❌      │ Suff │
+└─────────────────────┴──────────────────┴────────────────┴────────────┴──────────────┴──────┘
 
 Summary: 3 books checked
   ✅ Available: 2
@@ -127,35 +152,37 @@ Summary: 3 books checked
   ❌ Not found: 0
 ```
 
-The **Link** column contains clickable hyperlinks (in supported terminals) that open the book's page on OverDrive where you can borrow it.
+The **Link** column contains clickable hyperlinks (in supported terminals) to the best available source.
 
 ## Status Icons
 
-| Icon | Meaning |
-|------|---------|
-| ✅ | Available now |
-| ⏳ | On waitlist |
-| ❌ | Not found in library |
-| ⚠️ | Error checking |
+| Icon | Meaning               |
+| ---- | --------------------- |
+| ✅   | Available now         |
+| ⏳   | On waitlist           |
+| ❌   | Not found             |
+| ⚠️   | Error checking        |
 
 ## Optional: OverDrive API Credentials
 
 The tool works without API credentials by using OverDrive's public web search. For enhanced search capabilities, you can optionally configure OverDrive API credentials:
 
 1. Copy the example environment file:
+
    ```bash
    cp .env.example .env
    ```
 
 2. Edit `.env` with your credentials:
-   ```
+
+   ```bash
    OVERDRIVE_CLIENT_ID=your_client_id
    OVERDRIVE_CLIENT_SECRET=your_client_secret
    ```
 
 ## Development
 
-### Setup
+### Dev Setup
 
 ```bash
 git clone https://github.com/yourusername/kobo-library-checker.git

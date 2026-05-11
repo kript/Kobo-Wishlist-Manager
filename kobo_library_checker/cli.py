@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 from rich.console import Console
 
 from . import __version__
+from .annas_archive import search_annas_archive
 from .kobo import KoboAuthError, get_wishlist
 from .models import BookResult
 from .output import render_csv, render_json, render_table
@@ -62,10 +63,16 @@ def main(ctx: click.Context, version: bool, debug: bool) -> None:
     type=click.Choice(list(LIBRARIES.keys())),
     help="Check only a specific library.",
 )
-def check(output: str, available_only: bool, library: str | None) -> None:
+@click.option(
+    "--no-annas-archive",
+    is_flag=True,
+    default=False,
+    help="Skip Anna's Archive search.",
+)
+def check(output: str, available_only: bool, library: str | None, no_annas_archive: bool) -> None:
     """Check your Kobo wishlist against library catalogs."""
     try:
-        _run_check(output, available_only, library)
+        _run_check(output, available_only, library, annas_archive=not no_annas_archive)
     except KeyboardInterrupt:
         console.print("\n[yellow]Interrupted by user.[/yellow]")
         sys.exit(130)
@@ -75,7 +82,7 @@ def check(output: str, available_only: bool, library: str | None) -> None:
         sys.exit(1)
 
 
-def _run_check(output: str, available_only: bool, library: str | None) -> None:
+def _run_check(output: str, available_only: bool, library: str | None, annas_archive: bool) -> None:
     """Execute the check command logic."""
     console.print("[bold]Fetching Kobo wishlist...[/bold]")
     books = get_wishlist()
@@ -85,13 +92,16 @@ def _run_check(output: str, available_only: bool, library: str | None) -> None:
         return
 
     console.print(f"Found [bold]{len(books)}[/bold] books in wishlist.")
-    console.print("[bold]Checking library availability...[/bold]")
+    sources = "libraries" + (" + Anna's Archive" if annas_archive else "")
+    console.print(f"[bold]Checking {sources}...[/bold]")
 
     results: list[BookResult] = []
-    with console.status("[bold green]Searching libraries...") as status:
+    with console.status("[bold green]Searching...") as status:
         for i, book in enumerate(books, 1):
             status.update(f"[bold green]Checking {i}/{len(books)}: {book.title[:40]}...")
             library_results = search_book(book, library)
+            if annas_archive:
+                library_results.append(search_annas_archive(book))
             result = BookResult(book=book, library_results=library_results)
             results.append(result)
 
